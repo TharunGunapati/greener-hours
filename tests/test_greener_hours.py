@@ -79,6 +79,18 @@ def test_window_respects_now_and_finish_by(db):
     assert window.intensity == 60
 
 
+def test_under_picks_the_earliest_clean_enough_window(db):
+    pipeline.load_all(db, regional_payload([200, 90, 40, 300]), NATIONAL, NOW)
+    window = planner.best_window(db, "Region 01", 0.5, NOW, under=100)
+    assert window.intensity == 90
+
+
+def test_under_explains_when_nothing_is_clean_enough(db):
+    pipeline.load_all(db, regional_payload([200, 90, 40, 300]), NATIONAL, NOW)
+    with pytest.raises(ValueError, match="try a higher limit"):
+        planner.best_window(db, "Region 01", 0.5, NOW, under=10)
+
+
 @pytest.mark.parametrize("hours", [0, -1, 0.75, 100])
 def test_impossible_lengths_are_rejected(db, hours):
     pipeline.load_all(db, regional_payload([100] * 4), NATIONAL, NOW)
