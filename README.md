@@ -28,6 +28,7 @@ pip install https://github.com/TharunGunapati/greener-hours/archive/refs/heads/m
 |---|---|
 | `greener-hours best "South Wales"` | Cleanest 3-hour window in the next 48 hours |
 | `greener-hours best london --hours 2 --finish-by 07:00` | Cleanest 2 hours that finish by 7am |
+| `greener-hours best london --hours 2 --under 100` | Earliest 2 hours at or under 100 gCO2/kWh |
 | `greener-hours report` | Web page covering all 14 regions, saved as `greener-hours.html` |
 | `greener-hours regions` | List the region names |
 | `greener-hours accuracy` | How close recent national forecasts were |
