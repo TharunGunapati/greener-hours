@@ -81,10 +81,12 @@ def best_window(
     hours: float,
     now_utc: datetime,
     finish_by_utc: datetime | None = None,
+    under: float | None = None,
 ) -> Window:
     """Cleanest unbroken window that starts from now on.
 
-    If two windows are equally clean, the earlier one wins.
+    If two windows are equally clean, the earlier one wins. With `under`, the
+    earliest window at or below that intensity is chosen instead.
     """
     slots = round(hours * 2)
     if slots < 1 or slots != hours * 2:
@@ -116,6 +118,12 @@ def best_window(
     if not rows:
         raise ValueError("no window that long fits in the forecast; try fewer hours")
 
-    start, intensity = rows[0]
+    if under is None:
+        start, intensity = rows[0]
+    else:
+        clean = [row for row in rows if row[1] <= under]
+        if not clean:
+            raise ValueError(f"no window is at or under {under:g} gCO2/kWh; try a higher limit")
+        start, intensity = min(clean)
     average = sum(row[1] for row in rows) / len(rows)
     return Window(region, start, start + length, intensity, average)
