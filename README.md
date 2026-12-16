@@ -2,6 +2,8 @@
 
 Find the cleanest hours to use electricity in your part of Great Britain.
 
+**[See the live page](https://tharungunapati.github.io/greener-hours/)**, updated about every hour.
+
 Electricity is much cleaner at some hours than others, depending on how much wind, solar and nuclear power is running. If you can choose when to charge a car, run the washing or heat water, this tool tells you when to do it.
 
 ```console
@@ -43,12 +45,12 @@ bronze   raw API responses, saved untouched as gzipped JSON
    |
    v
 silver   typed tables in DuckDB, one row per region and half hour
-   |       quality checks run here; if one fails, the whole load is undone
-   v
-gold     forecast accuracy and hourly profile views
+   |     quality checks run here; if one fails, the whole load is undone
+   |
+   +--> best window, report
    |
    v
-best window, report
+gold     forecast accuracy and hourly profile views
 ```
 
 - **Safe to re-run.** Loading the same period again updates rows instead of duplicating them, and the newest forecast wins.
