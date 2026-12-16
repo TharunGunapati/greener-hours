@@ -50,6 +50,9 @@ def build_parser() -> argparse.ArgumentParser:
     best.add_argument(
         "--finish-by", type=time.fromisoformat, metavar="HH:MM", help="UK time, such as 07:00"
     )
+    best.add_argument(
+        "--under", type=float, help="earliest window at or under this many gCO2/kWh"
+    )
 
     commands.add_parser("regions", help="list the 14 regions")
     commands.add_parser("accuracy", help="how close past national forecasts were")
@@ -77,12 +80,15 @@ def execute(args: argparse.Namespace, connection, now: datetime) -> None:
     elif args.command == "best":
         region = planner.match_region(connection, args.region)
         deadline = planner.next_uk_time(args.finish_by, now) if args.finish_by else None
-        window = planner.best_window(connection, region, args.hours, now, deadline)
-        if window.any_time:
+        window = planner.best_window(connection, region, args.hours, now, deadline, args.under)
+        if args.under is None and window.any_time:
             print(f"{region}: any time is as good ({window.intensity:.0f} gCO2/kWh)")
             return
         start, end = planner.to_uk(window.start_utc), planner.to_uk(window.end_utc)
         print(f"{region}: {start:%a %d %b %H:%M} to {end:%a %d %b %H:%M} (UK time)")
+        if args.under is not None:
+            print(f"{window.intensity:.0f} gCO2/kWh, the earliest window within your limit")
+            return
         print(
             f"{window.intensity:.0f} gCO2/kWh, {window.saving_percent:.0f}% below the "
             f"average window ({window.average_intensity:.0f})"
